@@ -5,10 +5,8 @@ on:
     branches: ['main']
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# No permission by default: each job asks for what it needs.
+permissions: {}
 
 concurrency:
   group: 'pages'
@@ -17,9 +15,15 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # The build installs and runs npm packages: it only reads the repository and cannot deploy.
+    permissions:
+      contents: read
+      pages: read
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -42,6 +46,9 @@ jobs:
           path: './dist'
 
   deploy:
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
